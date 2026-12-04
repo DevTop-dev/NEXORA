@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 import { Logo } from "@/components/logo";
+import { DrawPath } from "@/components/reveal";
 
 export function AuthAside() {
   const pts = [12, 18, 15, 24, 22, 31, 29, 40, 38, 52, 49, 63, 70];
@@ -13,8 +14,8 @@ export function AuthAside() {
       <div className="relative">
         <svg viewBox="0 0 400 150" className="mb-10 w-full max-w-md" aria-hidden>
           <defs><linearGradient id="aa" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#fff" stopOpacity=".22" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></linearGradient></defs>
-          <motion.path d={`${d} L400 150 L0 150 Z`} fill="url(#aa)" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1, duration: 1 }} />
-          <motion.path d={d} fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 2, ease: "easeInOut" }} />
+          <DrawPath d={`${d} L400 150 L0 150 Z`} fill="url(#aa)" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1, duration: 1 }} />
+          <DrawPath d={d} fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 2, ease: "easeInOut" }} />
           <motion.circle cx="400" cy={140 - 70 * 1.7} r="4" fill="#fff" initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 2 }} />
         </svg>
         <p className="max-w-md text-balance font-serif text-[2.1rem] leading-[1.15] text-fg">“We stopped debating the numbers and started acting on them.”</p>

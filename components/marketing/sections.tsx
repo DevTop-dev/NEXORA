@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Check, CheckCircle2, ChevronDown, Database, GitMerge, Plus, ShieldCheck, Sparkles, Target, Users, Zap } from "lucide-react";
-import { Reveal } from "@/components/reveal";
+import { DrawPath, Reveal } from "@/components/reveal";
 import { Badge, Button, ButtonLink, Segmented, Spotlight, useMounted } from "@/components/ui";
 import { AIBlocks } from "@/components/ai-blocks";
 import { useDemo } from "@/components/marketing/marketing-shell";
@@ -65,7 +65,7 @@ function VisualModel() {
   return (
     <div className="relative mt-6 h-44">
       <svg className="absolute inset-0 h-full w-full" viewBox="0 0 400 176" preserveAspectRatio="none" aria-hidden>
-        {nodes.map((_, i) => { const x = 40 + i * 64; return <motion.path key={i} d={`M${x} 18 C ${x} 90, 200 70, 200 128`} fill="none" stroke="rgba(255,255,255,0.22)" strokeWidth="1" strokeDasharray="3 4" initial={{ pathLength: 0 }} whileInView={{ pathLength: 1 }} viewport={{ once: true }} transition={{ duration: 1.4, delay: i * 0.1 }} />; })}
+        {nodes.map((_, i) => { const x = 40 + i * 64; return <DrawPath key={i} d={`M${x} 18 C ${x} 90, 200 70, 200 128`} fill="none" stroke="rgba(255,255,255,0.22)" strokeWidth="1" strokeDasharray="3 4" initial={{ pathLength: 0 }} whileInView={{ pathLength: 1 }} viewport={{ once: true }} transition={{ duration: 1.4, delay: i * 0.1 }} />; })}
       </svg>
       <div className="absolute inset-x-0 top-0 flex justify-between px-1">
         {nodes.map((n) => <span key={n} className="rounded-md border border-white/10 bg-white/[0.04] px-2 py-1 font-mono text-[10px] text-fg-dim">{n}</span>)}
@@ -84,8 +84,8 @@ function VisualForecast() {
   return (
     <svg viewBox="0 0 300 110" className="mt-6 w-full" aria-hidden>
       <defs><linearGradient id="fv" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#338ced" stopOpacity=".3" /><stop offset="1" stopColor="#338ced" stopOpacity="0" /></linearGradient></defs>
-      <motion.path d="M0 92 C 40 88, 60 70, 100 66 S 150 50, 180 42" fill="none" stroke="#ededee" strokeWidth="2" initial={{ pathLength: 0 }} whileInView={{ pathLength: 1 }} viewport={{ once: true }} transition={{ duration: 1.4 }} />
-      <motion.path d="M180 42 C 210 34, 240 26, 300 12" fill="none" stroke="#338ced" strokeWidth="2" strokeDasharray="5 5" initial={{ pathLength: 0 }} whileInView={{ pathLength: 1 }} viewport={{ once: true }} transition={{ duration: 1, delay: 1.2 }} />
+      <DrawPath d="M0 92 C 40 88, 60 70, 100 66 S 150 50, 180 42" fill="none" stroke="#ededee" strokeWidth="2" initial={{ pathLength: 0 }} whileInView={{ pathLength: 1 }} viewport={{ once: true }} transition={{ duration: 1.4 }} />
+      <DrawPath d="M180 42 C 210 34, 240 26, 300 12" fill="none" stroke="#338ced" strokeWidth="2" strokeDasharray="5 5" initial={{ pathLength: 0 }} whileInView={{ pathLength: 1 }} viewport={{ once: true }} transition={{ duration: 1, delay: 1.2 }} />
       <path d="M180 42 L300 -8 L300 36 Z" fill="url(#fv)" />
       <line x1="180" x2="180" y1="0" y2="110" stroke="rgba(255,255,255,0.15)" strokeDasharray="2 4" />
     </svg>
@@ -102,7 +102,7 @@ function VisualAsk() {
 function VisualAnomaly() {
   return (
     <svg viewBox="0 0 300 100" className="mt-6 w-full" aria-hidden>
-      <motion.path d="M0 60 L30 56 L60 62 L90 54 L120 58 L150 14 L180 56 L210 60 L240 52 L270 58 L300 54" fill="none" stroke="#ededee" strokeWidth="1.6" strokeLinejoin="round" initial={{ pathLength: 0 }} whileInView={{ pathLength: 1 }} viewport={{ once: true }} transition={{ duration: 1.4 }} />
+      <DrawPath d="M0 60 L30 56 L60 62 L90 54 L120 58 L150 14 L180 56 L210 60 L240 52 L270 58 L300 54" fill="none" stroke="#ededee" strokeWidth="1.6" strokeLinejoin="round" initial={{ pathLength: 0 }} whileInView={{ pathLength: 1 }} viewport={{ once: true }} transition={{ duration: 1.4 }} />
       <circle cx="150" cy="14" r="9" fill="#e76624" fillOpacity=".18" /><circle cx="150" cy="14" r="3.5" fill="#e76624" />
     </svg>
   );

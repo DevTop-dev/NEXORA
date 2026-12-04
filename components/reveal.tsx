@@ -26,3 +26,6 @@ export function SplitText({ text, className, delay = 0 }: { text: string; classN
     </span>
   );
 }
+
+/** motion.path with loosened typing (framer-motion's pathLength clashes with the SVG attribute type). */
+export const DrawPath = motion.path as unknown as React.ComponentType<Record<string, unknown>>;
