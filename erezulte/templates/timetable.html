@@ -1,0 +1,19 @@
+{% extends 'base.html' %}{% from '_m.html' import ic, empty, pager %}
+{% block title %}{{ t('timetable') }}{% endblock %}
+{% block body %}
+<div class="page-h"><div><h2>{{ t('timetable') }}</h2>{% if viewed %}<p>{{ viewed.first_name }} {{ viewed.last_name }}</p>{% endif %}</div>
+<div class="row wrap"><div class="seg"><a href="?view=day&date={{d}}" {% if view=='day' %}aria-current="true"{% endif %}>{{ t('day') }}</a><a href="?view=week&date={{d}}" {% if view=='week' %}aria-current="true"{% endif %}>{{ t('week') }}</a><a href="?view=month&date={{d}}" {% if view=='month' %}aria-current="true"{% endif %}>{{ t('month') }}</a></div>
+{% if view=='month' %}{{ pager(prev, nxt, months[d.month-1].capitalize()+' '+d.year|string, '?view=month&date=') }}{% elif view=='day' %}{{ pager(prev, nxt, wday(d.weekday())+', '+fmt_date(d, true), '?view=day&date=') }}{% else %}{{ pager(prev, nxt, fmt_date(mon, true)+' – '+fmt_date(mon+((4)|timedelta), true), '?view=week&date=') }}{% endif %}
+<a class="btn sm" href="?view={{view}}">{{ t('today') }}</a></div></div>
+
+{% if view=='week' %}
+{% if not periods %}<div class="card">{{ empty('clock', t('no_lessons')) }}</div>{% else %}
+<div class="card tscroll"><div class="tt"><div class="h corner"></div>{% for day in week %}<div class="h {{ 'today' if day==today }}">{{ wday(day.weekday(), true) }} {{ day.day }}</div>{% endfor %}
+{% for p, (st, en) in periods %}<div class="p">{{ st }}<br>{{ en }}</div>{% for day, ls in week.items() %}{% set l = (ls|selectattr('period','equalto',p)|list|first) %}
+{% if l %}<div class="les {{ 'x' if l.cancelled }} {{ 'sub' if l.substituted or l.change_kind=='room' }}" style="--c:{{l.color}}"><b>{{ l.subject }}</b><div class="m">{{ l.class_name if cur.role=='teacher' else l.teacher_now }} · {{ l.room_now or '–' }}</div>{% if l.change_kind %}<span class="chip {{ 'bad' if l.cancelled else 'warn' }}" style="margin-top:4px">{{ t('chg_'+l.change_kind) }}</span>{% endif %}</div>{% else %}<div></div>{% endif %}{% endfor %}{% endfor %}</div></div>{% endif %}
+{% elif view=='day' %}
+<div class="card">{% if lessons %}<div class="list">{% for l in lessons %}<div class="li" {% if l.cancelled %}style="opacity:.55"{% endif %}><div class="swatch" style="background:{{l.color}}"></div><div style="width:92px" class="small muted">{{ l.start_time }}<br>{{ l.end_time }}</div><div class="grow"><div class="t">{{ l.subject }}{% if cur.role=='teacher' %} · {{ l.class_name }}{% endif %}</div><div class="s">{{ l.room_now or '–' }} · {{ l.teacher_now }}{% if l.change_note %} · {{ l.change_note }}{% endif %}</div></div>{% if l.change_kind %}<span class="chip {{ 'bad' if l.cancelled else 'warn' }}">{{ t('chg_'+l.change_kind) }}</span>{% endif %}</div>{% endfor %}</div>{% else %}{{ empty('calendar', t('no_lessons_today')) }}{% endif %}</div>
+{% else %}
+<div class="mon">{% for i in range(7) %}<div class="wd">{{ wday(i, true) }}</div>{% endfor %}
+{% for w in weeks %}{% for day in w %}<div class="d {{ 'out' if day.month!=d.month }} {{ 'today' if day==today }}"><a class="n" href="?view=day&date={{day}}">{{ day.day }}</a>{% for e in days.get(day.isoformat(), []) %}<span class="ev" style="--c:{{ e.color or '#6b7280' }}">{% if e.kind=='change' %}⚠ {{ t('schedule_changes') }}{% elif e.kind=='exam' %}{{ e.subject }}: {{ e.title }}{% else %}{{ e.title }}{% endif %}</span>{% endfor %}</div>{% endfor %}{% endfor %}</div>
+{% endif %}{% endblock %}

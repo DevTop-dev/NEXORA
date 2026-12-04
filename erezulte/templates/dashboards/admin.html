@@ -1,0 +1,19 @@
+{% extends 'base.html' %}{% from '_m.html' import ic, empty, chart %}
+{% block title %}{{ t('dashboard') }}{% endblock %}
+{% block body %}
+<div class="page-h"><div><h2>{{ school.name }}</h2><p>{% if year %}{{ t('academic_year') }} {{ year.name }}{% else %}<span class="chip bad">{{ t('no_active_year') }}</span>{% endif %}</p></div>
+<div class="row wrap"><a class="btn" href="{{ url_for('export.school_pdf') }}">{{ ic('download') }}PDF</a><a class="btn" href="{{ url_for('export.school_xlsx') }}">{{ ic('download') }}Excel</a><a class="btn primary" href="{{ url_for('admin.users') }}">{{ ic('plus') }}{{ t('add_user') }}</a></div></div>
+<div class="grid g4 keep mb">
+ {% for k in ['students','teachers','parents','classes'] %}<div class="card stat"><div class="v">{{ stats[k] }}</div><div class="l">{{ t(k) }}</div></div>{% endfor %}
+</div>
+<div class="grid g-main"><div class="grid">
+ <section class="card"><div class="card-h">{{ t('class_comparison') }}<a href="{{ url_for('admin.analytics') }}">{{ t('analytics') }} →</a></div>
+  {% if per_class %}{{ chart({'type':'bar','max':10,'data':per_class_data}) }}{% else %}{{ empty('chart', t('no_data')) }}{% endif %}</section>
+ <section class="card"><div class="card-h">{{ t('audit_log') }}<a href="{{ url_for('admin.audit_view') }}">{{ t('see_all') }}</a></div><div class="list">{% for a in audit_rows %}<div class="li"><div class="grow"><div class="t">{{ a.action }}</div><div class="s">{{ a.actor or '—' }} · {{ a.entity }}{% if a.entity_id %} #{{a.entity_id}}{% endif %}</div></div><span class="xs faint">{{ a.created_at[5:16] }}</span></div>{% else %}{{ empty('shield', t('no_data')) }}{% endfor %}</div></section>
+</div><div class="grid" style="align-content:start">
+ <section class="card stat"><div class="v">{{ stats.grades_week }}</div><div class="l">{{ t('grades_week') }}</div></section>
+ <section class="card stat"><div class="v">{{ stats.absences_week }}</div><div class="l">{{ t('absences_week') }}</div></section>
+ <section class="card"><div class="card-h">{{ t('quick_actions') }}</div><div class="col">
+  <a class="btn" href="{{ url_for('admin.classes') }}">{{ ic('layers') }}{{ t('classes') }}</a><a class="btn" href="{{ url_for('admin.timetable') }}">{{ ic('clock') }}{{ t('timetable') }}</a><a class="btn" href="{{ url_for('core.announcements') }}">{{ ic('megaphone') }}{{ t('announcements') }}</a><a class="btn" href="{{ url_for('admin.school_settings') }}">{{ ic('settings') }}{{ t('settings_school') }}</a></div></section>
+ {% if anns %}<section class="card"><div class="card-h">{{ t('announcements') }}</div><div class="list">{% for a in anns %}<div class="li"><div class="grow"><div class="t">{{ a.title }}</div><div class="s">{{ fmt_date(a.created_at, true) }}</div></div></div>{% endfor %}</div></section>{% endif %}
+</div></div>{% endblock %}

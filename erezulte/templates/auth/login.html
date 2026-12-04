@@ -1,0 +1,15 @@
+{% extends 'base.html' %}{% from '_m.html' import ic, csrf_in, errbox %}
+{% block guest %}<div class="auth">
+<section class="hero"><a class="brand" href="/"><img src="/static/logo.svg" alt=""><span>EREZULTE</span></a>
+<div><h1>{{ t('tagline') }}</h1><p style="opacity:.65;margin-top:18px;max-width:42ch">{{ t('hero_text') }}</p></div><div class="small" style="opacity:.5">© EREZULTE</div></section>
+<section class="panel"><div class="box">
+<h2>{{ t('login') }}</h2><p class="muted mb">{{ t('login_hint') }}</p>
+{{ errbox(err) }}
+<form method="post" class="form" autocomplete="on">{{ csrf_in() }}
+<label class="f">{{ t('email') }}<input type="email" name="email" required autocomplete="username" autofocus inputmode="email"></label>
+<label class="f">{{ t('password') }}<input type="password" name="password" required autocomplete="current-password"></label>
+<button class="btn primary block" type="submit">{{ t('login') }}</button>
+<a class="small muted" href="{{ url_for('auth.forgot') }}" style="text-align:center">{{ t('forgot_password') }}</a></form>
+{% if demo %}<div class="alert info mt"><b>{{ t('demo_env') }}</b><br><span class="small">{{ t('demo_hint') }}</span>
+<table class="small" style="margin-top:8px;width:100%"><tr><td>{{ t('role_admin') }}</td><td><code>admin@demo.erezulte.ro</code></td></tr><tr><td>{{ t('role_teacher') }}</td><td><code>profesor.matematica@demo.erezulte.ro</code></td></tr><tr><td>{{ t('role_student') }}</td><td><code>elev1@demo.erezulte.ro</code></td></tr><tr><td>{{ t('role_parent') }}</td><td><code>parinte1@demo.erezulte.ro</code></td></tr></table><div class="small" style="margin-top:6px">{{ t('password') }}: <code>Demo-Parola-2026</code></div></div>{% endif %}
+</div></section></div>{% endblock %}

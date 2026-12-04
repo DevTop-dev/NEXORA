@@ -1,0 +1,8 @@
+{% extends 'base.html' %}{% from '_m.html' import ic, empty, chart %}
+{% block title %}{{ t('attendance') }}{% endblock %}
+{% block body %}
+<div class="page-h"><div><h2>{{ t('attendance') }}</h2><p>{{ viewed.first_name }} {{ viewed.last_name }}</p></div></div>
+<div class="grid g4 keep mb"><div class="card stat"><div class="v">{{ summary.total }}</div><div class="l">{{ t('absences_total') }}</div></div><div class="card stat"><div class="v">{{ summary.excused }}</div><div class="l">{{ t('excused') }}</div></div><div class="card stat"><div class="v">{{ summary.unexcused }}</div><div class="l">{{ t('unexcused') }}</div></div><div class="card stat"><div class="v">{{ summary.late }}</div><div class="l">{{ t('late') }}</div></div></div>
+<div class="grid g-main"><section class="card"><div class="card-h">{{ t('history') }}</div>
+{% if rows %}<div class="list">{% for a in rows %}<div class="li"><div class="grow"><div class="t">{{ a.subject }}</div><div class="s">{{ fmt_date(a.date) }} · {{ t('period') }} {{ a.period }}{% if a.note %} · {{ a.note }}{% endif %}</div></div><span class="chip {{ 'ok' if a.status=='excused' else ('warn' if a.status=='late' else 'bad') }}">{{ t(a.status) }}</span></div>{% endfor %}</div>{% else %}{{ empty('check', t('no_absences'), t('no_absences_hint')) }}{% endif %}</section>
+<section class="card"><div class="card-h">{{ t('by_month') }}</div>{{ chart({'type':'stack','data':bars,'keys':['excused','unexcused','late'],'colors':['#10b981','#ef4444','#f59e0b'],'names':[t('excused'),t('unexcused'),t('late')],'label':t('by_month')}) }}</section></div>{% endblock %}

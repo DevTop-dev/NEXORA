@@ -1,0 +1,3 @@
+{% extends 'base.html' %}{% from '_m.html' import ic, empty %}
+{% block title %}{{ t('documents') }}{% endblock %}
+{% block body %}<div class="page-h"><div><h2>{{ t('documents') }}</h2></div></div><div class="card">{% if rows %}<div class="list">{% for d in rows %}<div class="li"><span class="avatar sm">{{ ic('file') }}</span><div class="grow"><div class="t">{{ d.title }}</div><div class="s">{{ d.file_name }} · {{ fmt_date(d.created_at, true) }}</div></div><a class="btn sm" href="{{ url_for('core.download', fid=d.file_id) }}">{{ ic('download') }}</a></div>{% endfor %}</div>{% else %}{{ empty('file', t('no_documents')) }}{% endif %}</div>{% endblock %}

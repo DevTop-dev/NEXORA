@@ -1,0 +1,5 @@
+{% extends 'base.html' %}{% from '_m.html' import csrf_in, errbox %}
+{% block guest %}<div class="auth"><div class="panel" style="grid-column:1/-1"><div class="box"><h2>{{ t('twofa') }}</h2><p class="muted mb">{{ t('twofa_hint') }}</p>{{ errbox(err) }}
+<form method="post" class="form">{{ csrf_in() }}<input type="text" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" required autofocus style="font-size:24px;letter-spacing:.3em;text-align:center">
+<button class="btn primary block">{{ t('verify') }}</button></form>
+<form method="post" action="{{ url_for('auth.logout') }}" style="margin-top:12px">{{ csrf_in() }}<button class="btn block">{{ t('cancel') }}</button></form></div></div></div>{% endblock %}

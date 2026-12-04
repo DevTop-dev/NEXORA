@@ -1,8 +1,6 @@
-node_modules
-.next
-out
+__pycache__/
+*.pyc
+instance/
+.pytest_cache/
+.vercel/
 .env
-.env.local
-*.tsbuildinfo
-next-env.d.ts
-.DS_Store

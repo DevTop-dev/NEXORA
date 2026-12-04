@@ -1,0 +1,8 @@
+{% macro ic(n, cls='') %}<svg class="i {{cls}}" aria-hidden="true"><use href="#i-{{n}}"/></svg>{% endmacro %}
+{% macro gr(v, rules, kind='', w=1, tip='') %}{% set cl = 'g-hi' if v >= 8 else ('g-mid' if v >= rules.pass_mark else 'g-lo') %}<span class="grade {{cl}}" title="{{tip}}">{{v}}{% if kind=='thesis' %}<small>T</small>{% elif w!=1 %}<small>×{{'%g'|format(w)}}</small>{% endif %}</span>{% endmacro %}
+{% macro avgchip(a, rules) %}{% if a %}{% set cl = 'ok' if a.final >= 8 else ('warn' if a.final >= rules.pass_mark else 'bad') %}<span class="chip {{cl}}">{{'%g'|format(a.final)}}</span>{% else %}<span class="faint">–</span>{% endif %}{% endmacro %}
+{% macro empty(icon, title, text='') %}<div class="empty">{{ ic(icon) }}<b>{{title}}</b>{{text}}</div>{% endmacro %}
+{% macro chart(data) %}<div class="chart skeleton" data-chart='{{ data|tojson|forceescape }}'></div>{% endmacro %}
+{% macro pager(prev, nxt, label, base) %}<div class="row gap-s"><a class="iconbtn" href="{{base}}{{prev}}" aria-label="prev">{{ ic('left') }}</a><b class="small" style="min-width:140px;text-align:center">{{label}}</b><a class="iconbtn" href="{{base}}{{nxt}}" aria-label="next">{{ ic('right') }}</a></div>{% endmacro %}
+{% macro csrf_in() %}<input type="hidden" name="_csrf" value="{{ csrf() }}">{% endmacro %}
+{% macro errbox(key) %}{% if key %}<div class="alert bad" role="alert">{{ t(key) }}</div>{% endif %}{% endmacro %}

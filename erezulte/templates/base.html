@@ -1,0 +1,59 @@
+{% from '_m.html' import ic, csrf_in %}<!doctype html>
+<html lang="{{lang}}" data-pref="{{ cur.theme if cur else 'system' }}">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{% block title %}EREZULTE{% endblock %} · EREZULTE</title>
+<meta name="csrf" content="{{ csrf() }}"><meta name="theme-color" content="#0b0b0d"><meta name="color-scheme" content="light dark">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/static/logo.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="/static/app.css?v=1"><script src="/static/theme.js"></script>
+</head>
+<body>
+{% include '_icons.html' %}
+<a class="skip" href="#main">{{ t('skip') }}</a>
+{% if cur %}
+<div class="shell">
+  <aside class="side" aria-label="Navigation">
+    <a class="brand" href="{{ url_for('core.dashboard') }}"><img src="/static/logo.svg" alt=""><span>EREZULTE</span></a>
+    <nav>
+      {% for key, ep, icon in nav + more_nav %}{% set href = url_for(ep) %}
+      <a class="nav-a" href="{{href}}" title="{{ t(key) }}" {% if request.path == href or (href != '/dashboard' and request.path.startswith(href + '/')) or request.endpoint == ep %}aria-current="page"{% endif %}>{{ ic(icon) }}<span>{{ t(key) }}</span>{% if key=='notifications' and unread %}<b class="badge">{{unread}}</b>{% endif %}</a>
+      {% endfor %}
+    </nav>
+    <div class="foot">
+      <a class="nav-a" href="{{ url_for('auth.settings') }}" title="{{ t('settings') }}" {% if request.path=='/settings' %}aria-current="page"{% endif %}>{{ ic('settings') }}<span>{{ t('settings') }}</span></a>
+      <div class="tagline">{{ t('tagline') }}</div>
+    </div>
+  </aside>
+  <div class="main">
+    <div class="offline" role="status">{{ t('offline_banner') }}</div>
+    <header class="top">
+      {% if cur.role=='parent' and children %}
+      <details class="menu"><summary class="switch"><span class="avatar sm">{{ initials(viewed) if viewed else '?' }}</span>{{ viewed.first_name if viewed else t('no_children') }} <span class="faint">▾</span></summary>
+        <div class="pop">{% for c in children %}<form method="post" action="{{ url_for('core.switch_child', cid=c.id) }}">{{ csrf_in() }}<input type="hidden" name="next" value="{{request.full_path.rstrip('?')}}"><button class="mi"><span class="avatar sm">{{ initials(c) }}</span>{{ full_name(c) }}{% if viewed and viewed.id==c.id %}<span class="right">✓</span>{% endif %}</button></form>{% endfor %}</div></details>
+      {% else %}<h1>{% block h1 %}{{ school.name if school else '' }}{% endblock %}</h1>{% endif %}
+      <span class="grow"></span>
+      <a class="iconbtn" href="{{ url_for('core.notifications') }}" aria-label="{{ t('notifications') }}">{{ ic('bell') }}<b class="dot js-unread" {% if not unread %}hidden{% endif %}>{{unread}}</b></a>
+      <button class="iconbtn hide-m" data-theme-toggle aria-label="{{ t('theme') }}">{{ ic('sun') }}</button>
+      <details class="menu"><summary class="avatar" aria-label="{{ t('account') }}">{{ initials(cur) }}</summary>
+        <div class="pop"><div class="who"><b>{{ full_name(cur) }}</b><div class="small muted">{{ t('role_'+cur.role) }} · {{ school.name }}</div></div>
+          <a href="{{ url_for('auth.settings') }}">{{ ic('settings') }}{{ t('settings') }}</a>
+          <button class="mi" data-theme-toggle>{{ ic('sun') }}{{ t('theme') }}</button>
+          <form method="post" action="{{ url_for('auth.logout') }}" data-logout>{{ csrf_in() }}<button class="mi">{{ ic('logout') }}{{ t('logout') }}</button></form></div></details>
+    </header>
+    <main id="main" class="content" tabindex="-1">{% block body %}{% endblock %}</main>
+  </div>
+</div>
+<nav class="tabbar" aria-label="Navigation">
+  {% for key, ep, icon in nav %}{% set href = url_for(ep) %}<a href="{{href}}" {% if request.path == href or (href != '/dashboard' and request.path.startswith(href + '/')) %}aria-current="page"{% endif %}>{{ ic(icon) }}{{ t(key) }}</a>{% endfor %}
+  <button data-open="more">{{ ic('more') }}{{ t('more') }}</button>
+</nav>
+<dialog id="more" aria-label="{{ t('more') }}"><div class="dlg" style="padding-bottom:6px"><h3>{{ t('more') }}</h3></div>
+  <div class="morelist">{% for key, ep, icon in more_nav %}<a href="{{ url_for(ep) }}">{{ ic(icon) }}{{ t(key) }}</a>{% endfor %}
+    <a href="{{ url_for('core.notifications') }}">{{ ic('bell') }}{{ t('notifications') }}</a><a href="{{ url_for('auth.settings') }}">{{ ic('settings') }}{{ t('settings') }}</a>
+    <button data-theme-toggle>{{ ic('sun') }}{{ t('theme') }}</button>
+    <form method="post" action="{{ url_for('auth.logout') }}" data-logout style="display:contents">{{ csrf_in() }}<button>{{ ic('logout') }}{{ t('logout') }}</button></form></div></dialog>
+{% else %}{% block guest %}{% endblock %}{% endif %}
+<div class="toasts" aria-live="polite"></div>
+{% if request.args.get('saved') %}<div data-toast="{{ t('saved') }}" hidden></div>{% endif %}
+<script src="/static/charts.js" defer></script><script src="/static/app.js" defer></script>
+</body></html>

@@ -1,0 +1,4 @@
+{% extends 'base.html' %}{% from '_m.html' import ic, empty %}
+{% block title %}{{ t('materials') }}{% endblock %}
+{% block body %}<div class="page-h"><div><h2>{{ t('materials') }}</h2></div></div>
+<div class="card">{% if rows %}<div class="list">{% for m in rows %}<div class="li"><div class="swatch" style="background:{{m.color}}"></div><div class="grow"><div class="t">{{ m.title }}</div><div class="s">{{ m.subject }} · {{ m.teacher }} · {{ fmt_date(m.created_at, true) }}{% if m.description %} · {{ m.description }}{% endif %}</div></div>{% if m.file_id %}<a class="btn sm" href="{{ url_for('core.download', fid=m.file_id) }}">{{ ic('download') }}{{ (m.size/1024)|round|int }} KB</a>{% endif %}</div>{% endfor %}</div>{% else %}{{ empty('folder', t('no_materials')) }}{% endif %}</div>{% endblock %}

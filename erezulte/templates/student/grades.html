@@ -1,0 +1,20 @@
+{% extends 'base.html' %}{% from '_m.html' import ic, gr, avgchip, empty, chart %}
+{% block title %}{{ t('grades') }}{% endblock %}
+{% block body %}
+<div class="page-h"><div><h2>{{ t('grades') }}</h2><p>{{ viewed.first_name }} {{ viewed.last_name }}</p></div>
+<div class="row wrap"><a class="btn" href="{{ url_for('export.student_pdf', sid=viewed.id) }}">{{ ic('download') }}PDF</a><a class="btn" href="{{ url_for('export.student_xlsx', sid=viewed.id) }}">{{ ic('download') }}Excel</a></div></div>
+<div class="grid g3 keep mb"><div class="card stat"><div class="v">{{ '%g'|format(avg) if avg else '–' }}</div><div class="l">{{ t('overall_avg') }}</div></div>
+<div class="card stat"><div class="v">{{ '%g'|format(avg1) if avg1 else '–' }}</div><div class="l">{{ t('semester') }} I</div></div><div class="card stat"><div class="v">{{ '%g'|format(avg2) if avg2 else '–' }}</div><div class="l">{{ t('semester') }} II</div></div></div>
+<div class="row wrap mb"><div class="seg"><a href="{{ url_for('student.grades') }}" {% if not sel %}aria-current="true"{% endif %}>{{ t('all_subjects') }}</a>{% for k, s in subs.items() %}<a href="{{ url_for('student.grades', subject=k) }}" {% if sel==k %}aria-current="true"{% endif %}>{{ s.name }}</a>{% endfor %}</div></div>
+{% if not subs %}<div class="card">{{ empty('star', t('no_grades')) }}</div>{% else %}
+<div class="grid g-main"><div class="grid">
+{% for k, s in subs.items() if not sel or sel==k %}{% set o = ov[k] %}
+<section class="card"><div class="row between wrap" style="margin-bottom:12px"><div class="row"><div class="swatch" style="background:{{s.color}};height:28px"></div><b style="font-size:17px">{{ s.name }}</b></div><div class="row"><span class="xs muted">{{ t('annual_avg') }}</span>{% if o.annual is not none %}<span class="chip {{ 'ok' if o.annual>=8 else ('warn' if o.annual>=rules.pass_mark else 'bad') }}" style="font-size:14px">{{ '%g'|format(o.annual) }}</span>{% else %}<span class="faint">–</span>{% endif %}</div></div>
+{% for sem in (1, 2) %}<div class="row" style="align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)"><div style="width:96px" class="small muted">{{ t('semester') }} {{ 'I' if sem==1 else 'II' }}<div style="margin-top:4px">{{ avgchip(o['s1'] if sem==1 else o['s2'], rules) }}{% set a = o['s1'] if sem==1 else o['s2'] %}{% if a and a.thesis %} <span class="xs faint">{{ t('with_thesis') }}</span>{% endif %}</div></div>
+<div class="grades grow">{% for r in o.grades[sem]|reverse|list|reverse %}{{ gr(r.value, rules, r.kind, r.weight, t('kind_'+r.kind)+' · '+fmt_date(r.date, true)+(' · '+r.comment if r.comment else '')) }}{% else %}<span class="faint small">{{ t('no_grades') }}</span>{% endfor %}</div></div>{% endfor %}</section>
+{% endfor %}</div>
+<div class="grid" style="align-content:start">
+<section class="card"><div class="card-h">{{ t('grade_history') }}</div>{{ chart({'type':'line','series':series,'min':rules.scale_min,'max':rules.scale_max,'label':t('grade_history')}) }}</section>
+<section class="card"><div class="card-h">{{ t('grade_distribution') }}</div>{{ chart({'type':'bar','data':dist,'label':t('grade_distribution')}) }}</section>
+<section class="card"><div class="card-h">{{ t('observations') }}</div>{% if obs %}<div class="list">{% for o in obs %}<div class="li"><span class="chip {{ 'ok' if o.kind=='positive' else ('bad' if o.kind=='negative' else '') }}">{{ t('obs_'+o.kind) }}</span><div class="grow"><div class="t" style="white-space:normal">{{ o.text }}</div><div class="s">{{ o.teacher }} · {{ fmt_date(o.date, true) }}</div></div></div>{% endfor %}</div>{% else %}{{ empty('check', t('no_observations')) }}{% endif %}</section>
+</div></div>{% endif %}{% endblock %}

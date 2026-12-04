@@ -1,0 +1,5 @@
+{% extends 'base.html' %}{% from '_m.html' import csrf_in %}
+{% block guest %}<div class="auth"><div class="panel" style="grid-column:1/-1"><div class="box"><h2>{{ t('forgot_password') }}</h2>
+{% if sent %}<div class="alert ok">{{ t('reset_sent') }}</div>{% if link %}<div class="alert warn small">DEV: <a href="{{link}}">{{link}}</a></div>{% endif %}
+{% else %}<p class="muted mb">{{ t('reset_hint') }}</p><form method="post" class="form">{{ csrf_in() }}<label class="f">{{ t('email') }}<input type="email" name="email" required autofocus></label><button class="btn primary block">{{ t('send_link') }}</button></form>{% endif %}
+<p style="margin-top:16px;text-align:center"><a class="small muted" href="{{ url_for('auth.login') }}">{{ t('back_login') }}</a></p></div></div></div>{% endblock %}

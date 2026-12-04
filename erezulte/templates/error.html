@@ -1,0 +1,3 @@
+{% extends 'base.html' %}{% from '_m.html' import ic %}
+{% block guest %}<div class="auth"><div class="panel" style="grid-column:1/-1"><div class="box" style="text-align:center"><img src="/static/logo.svg" width="56" height="56" alt=""><h2 style="margin-top:14px">{{code}}</h2><p class="muted">{{ t(key) }}</p><p style="margin-top:18px"><a class="btn primary" href="/">{{ t('back_home') }}</a></p></div></div></div>{% endblock %}
+{% block body %}<div class="card empty" style="margin-top:40px">{{ ic('shield') }}<b>{{code}} · {{ t(key) }}</b><p style="margin:12px 0"><a class="btn primary" href="/dashboard">{{ t('back_home') }}</a></p></div>{% endblock %}

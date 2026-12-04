@@ -1,0 +1,8 @@
+{% extends 'base.html' %}{% from '_m.html' import chart %}
+{% block title %}{{ t('statistics') }}{% endblock %}
+{% block body %}<div class="page-h"><div><h2>{{ t('statistics') }}</h2><p>{{ viewed.first_name }}</p></div></div>
+<div class="grid g4 keep mb"><div class="card stat"><div class="v">{{ '%g'|format(avg) if avg else '–' }}</div><div class="l">{{ t('overall_avg') }}</div></div><div class="card stat"><div class="v">{{ '%g'|format(avg1) if avg1 else '–' }}</div><div class="l">{{ t('semester') }} I</div></div><div class="card stat"><div class="v">{{ '%g'|format(avg2) if avg2 else '–' }}</div><div class="l">{{ t('semester') }} II</div></div>
+<div class="card stat"><div class="v">{{ rank ~ '%' if rank is not none else '–' }}</div><div class="l">{{ t('class_percentile') }}</div><div class="d">{{ t('percentile_note') }}</div></div></div>
+<div class="grid g2"><section class="card"><div class="card-h">{{ t('semester_comparison') }}</div>{{ chart({'type':'gbar','data':subj_bars,'l1':t('semester')+' I','l2':t('semester')+' II','max':10,'label':t('semester_comparison')}) }}</section>
+<section class="card"><div class="card-h">{{ t('grade_trend') }}</div>{{ chart({'type':'trend','data':trend,'min':1,'max':10}) }}</section>
+<section class="card"><div class="card-h">{{ t('attendance') }}</div>{{ chart({'type':'bar','data':att}) }}</section></div>{% endblock %}

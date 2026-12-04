@@ -1,0 +1,8 @@
+{% extends 'base.html' %}{% from '_m.html' import ic, csrf_in %}
+{% block title %}{{ t('new_message') }}{% endblock %}
+{% block body %}<div class="page-h"><div><a class="small muted" href="{{ url_for('core.messages') }}">← {{ t('messages') }}</a><h2>{{ t('new_message') }}</h2></div></div>
+<form method="post" class="card form" style="max-width:720px">{{ csrf_in() }}
+<label class="f">{{ t('recipients') }}<select name="to" {% if cur.role in ('teacher','admin') %}multiple size="8"{% else %}required{% endif %}>{% for c in contacts %}<option value="{{c.id}}" {{ 'selected' if pre==c.id }}>{{ c.first_name }} {{ c.last_name }} — {{ t('role_'+c.role) }}</option>{% endfor %}</select></label>
+{% if cur.role in ('teacher','admin') %}<p class="xs faint">{{ t('group_hint') }}</p><label class="f">{{ t('title') }} ({{ t('group') }})<input type="text" name="title" maxlength="120"></label>{% endif %}
+{% if not contacts %}<div class="alert warn">{{ t('no_contacts') }}</div>{% endif %}
+<label class="f">{{ t('message') }}<textarea name="body" required maxlength="4000"></textarea></label><button class="btn primary" {{ 'disabled' if not contacts }}>{{ t('send') }}</button></form>{% endblock %}

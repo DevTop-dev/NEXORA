@@ -1,0 +1,5 @@
+{% extends 'base.html' %}{% from '_m.html' import ic %}
+{% block title %}{{ t('achievements') }}{% endblock %}
+{% block body %}<div class="page-h"><div><h2>{{ t('achievements') }}</h2><p>{{ t('achievements_hint') }}</p></div></div>
+<div class="grid g3">{% for key, icon, cur_, goal in badges %}<div class="card" style="{{ '' if cur_>=goal else 'opacity:.7' }}"><div class="row"><span class="avatar" style="width:46px;height:46px;{{ '' if cur_>=goal else 'background:var(--surface-2);color:var(--text-3)' }}">{{ ic(icon) }}</span><div><b>{{ t(key) }}</b><div class="small muted">{{ t(key+'_d') }}</div></div></div>
+<div class="progress mt"><i style="width:{{ (100*cur_/goal)|round|int }}%"></i></div><div class="xs faint" style="margin-top:6px">{{ cur_ }} / {{ goal }}{% if cur_>=goal %} · ✓{% endif %}</div></div>{% endfor %}</div>{% endblock %}

@@ -1,0 +1,11 @@
+{% extends 'base.html' %}{% from '_m.html' import ic, csrf_in, errbox %}
+{% block title %}{{ h.title }}{% endblock %}
+{% block body %}
+<div class="page-h"><div><a class="small muted" href="{{ url_for('student.homework') }}">← {{ t('homework') }}</a><h2>{{ h.title }}</h2><p><span class="chip" style="border-left:3px solid {{h.color}}">{{ h.subject }}</span> {{ h.teacher }} · {{ t('due') }} {{ fmt_date(h.due_date) }}</p></div></div>
+<div class="grid g2" style="align-items:start">
+<section class="card"><div class="card-h">{{ t('assignment') }}</div><p style="white-space:pre-wrap">{{ h.description or '—' }}</p>{% if h.file_id %}<p class="mt"><a class="btn sm" href="{{ url_for('core.download', fid=h.file_id) }}">{{ ic('clip') }}{{ h.file_name }}</a></p>{% endif %}</section>
+<section class="card"><div class="card-h">{{ t('your_work') }}</div>{{ errbox(err) }}
+{% if sub %}<div class="alert {{ 'ok' if sub.status=='graded' else 'info' }}">{{ t('st_'+sub.status) }} · {{ fmt_date(sub.submitted_at) }}{% if late %} · <b>{{ t('late_submission') }}</b>{% endif %}</div>
+{% if sub.text %}<p style="white-space:pre-wrap" class="mb">{{ sub.text }}</p>{% endif %}{% if sub.file_id %}<p class="mb"><a class="btn sm" href="{{ url_for('core.download', fid=sub.file_id) }}">{{ ic('clip') }}{{ sub.file_name }}</a></p>{% endif %}
+{% if sub.status in ('graded','returned') %}<div class="card" style="box-shadow:none;background:var(--surface-2)"><div class="card-h">{{ t('feedback') }}</div>{% if sub.grade is not none %}<div class="stat"><div class="v">{{ sub.grade }}</div></div>{% endif %}<p style="white-space:pre-wrap">{{ sub.feedback or '—' }}</p></div>{% endif %}{% endif %}
+{% if cur.role=='student' and not (sub and sub.status=='graded') %}<form method="post" enctype="multipart/form-data" class="form mt">{{ csrf_in() }}<label class="f">{{ t('answer') }}<textarea name="text" maxlength="5000">{{ sub.text if sub else '' }}</textarea></label><label class="f">{{ t('attach_file') }}<input type="file" name="file"></label><button class="btn primary">{{ t('submit') if not sub else t('resubmit') }}</button></form>{% elif cur.role=='parent' %}<p class="small muted">{{ t('parent_readonly') }}</p>{% endif %}</section></div>{% endblock %}

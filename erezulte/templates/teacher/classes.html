@@ -1,0 +1,4 @@
+{% extends 'base.html' %}{% from '_m.html' import ic, empty %}
+{% block title %}{{ t('my_classes') }}{% endblock %}
+{% block body %}<div class="page-h"><div><h2>{{ t('my_classes') }}</h2></div></div>
+<div class="grid g3">{% for c in rows %}<a class="card" href="{{ url_for('teacher.class_view', cid=c.id) }}"><div class="row between"><b style="font-size:24px;letter-spacing:-.02em">{{ c.name }}</b>{% if c.homeroom %}<span class="chip info">{{ t('homeroom') }}</span>{% endif %}</div><div class="muted small" style="margin-top:6px">{{ c.n }} {{ t('students') }}</div><div class="xs faint" style="margin-top:4px">{{ c.subjects or '' }}</div></a>{% else %}<div class="card" style="grid-column:1/-1">{{ empty('users', t('no_classes')) }}</div>{% endfor %}</div>{% endblock %}

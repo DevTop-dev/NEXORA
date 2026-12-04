@@ -1,0 +1,13 @@
+{% extends 'base.html' %}{% from '_m.html' import ic, csrf_in, errbox %}
+{% block title %}{{ t('settings_school') }}{% endblock %}
+{% block body %}<div class="page-h"><div><h2>{{ t('settings_school') }}</h2></div></div>{{ errbox(err) }}
+<form method="post" class="grid g2" style="align-items:start">{{ csrf_in() }}
+<section class="card form"><div class="card-h">{{ t('school_profile') }}</div><label class="f">{{ t('name') }}<input type="text" name="name" value="{{ school.name }}" required maxlength="120"></label><label class="f">{{ t('city') }}<input type="text" name="city" value="{{ school.city }}" maxlength="80"></label>
+<div class="card-h" style="margin-top:12px">{{ t('permissions') }}</div>
+{% for k in ['teachers_can_delete','parents_can_message_teachers','students_can_message_teachers','students_can_message_students'] %}<label class="check"><input type="checkbox" name="{{k}}" {{ 'checked' if rules[k] }}>{{ t('rule_'+k) }}</label>{% endfor %}
+<label class="f">{{ t('rule_edit_window_days') }}<input type="number" name="edit_window_days" min="0" max="365" value="{{ rules.edit_window_days }}"></label></section>
+<section class="card form"><div class="card-h">{{ t('grading_rules') }}</div><div class="fgrid"><label class="f">{{ t('scale_min') }}<input type="number" name="scale_min" value="{{ rules.scale_min }}" min="0" max="100"></label><label class="f">{{ t('scale_max') }}<input type="number" name="scale_max" value="{{ rules.scale_max }}" min="1" max="100"></label><label class="f">{{ t('pass_mark') }}<input type="number" name="pass_mark" value="{{ rules.pass_mark }}"></label></div>
+<label class="f">{{ t('thesis_weight') }}<input type="number" name="thesis_weight" step="0.05" min="0" max="0.9" value="{{ rules.thesis_weight }}"></label>
+<div class="fgrid"><label class="f">{{ t('semester_rounding') }}<select name="semester_rounding"><option value="nearest_int" {{ 'selected' if rules.semester_rounding=='nearest_int' }}>{{ t('round_int') }}</option><option value="two_decimals" {{ 'selected' if rules.semester_rounding=='two_decimals' }}>{{ t('round_2') }}</option></select></label>
+<label class="f">{{ t('annual_rounding') }}<select name="annual_rounding"><option value="nearest_int" {{ 'selected' if rules.annual_rounding=='nearest_int' }}>{{ t('round_int') }}</option><option value="two_decimals" {{ 'selected' if rules.annual_rounding=='two_decimals' }}>{{ t('round_2') }}</option></select></label></div>
+<label class="f">{{ t('min_grades') }}<input type="number" name="min_grades_for_average" min="1" max="20" value="{{ rules.min_grades_for_average }}"></label><p class="xs faint">{{ t('rules_change_note') }}</p><button class="btn primary">{{ t('save') }}</button></section></form>{% endblock %}

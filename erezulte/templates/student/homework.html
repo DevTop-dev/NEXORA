@@ -1,0 +1,9 @@
+{% extends 'base.html' %}{% from '_m.html' import ic, empty %}
+{% block title %}{{ t('homework') }}{% endblock %}
+{% block body %}
+<div class="page-h"><div><h2>{{ t('homework') }}</h2><p>{{ viewed.first_name }}</p></div></div>
+{% macro block(title, rows) %}{% if rows %}<section class="card mb"><div class="card-h">{{ title }} <span class="badge">{{ rows|length }}</span></div><div class="list">{% for h in rows %}<a class="li" href="{{ url_for('student.homework_detail', hid=h.id) }}"><div class="swatch" style="background:{{h.color}}"></div><div class="grow"><div class="t">{{ h.title }}</div><div class="s">{{ h.subject }} · {{ h.teacher }} · {{ t('due') }} {{ fmt_date(h.due_date, true) }}</div></div>
+{% if h.state=='graded' %}<span class="chip ok">{{ h.sub_grade if h.sub_grade is not none else t('st_graded') }}</span>{% elif h.state=='submitted' %}<span class="chip info">{{ t('st_submitted') }}</span>{% elif h.state=='overdue' %}<span class="chip bad">{{ t('overdue') }}</span>{% else %}<span class="chip warn">{{ t('st_pending') }}</span>{% endif %}</a>{% endfor %}</div></section>{% endif %}{% endmacro %}
+{% set pend = items|selectattr('state','in',['pending','overdue'])|list %}{% set done = items|selectattr('state','in',['submitted','graded'])|list %}
+{{ block(t('pending_homework'), pend) }}{{ block(t('submitted_homework'), done) }}
+{% if not items %}<div class="card">{{ empty('book', t('no_homework')) }}</div>{% endif %}{% endblock %}

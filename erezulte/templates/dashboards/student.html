@@ -1,0 +1,42 @@
+{% extends 'base.html' %}{% from '_m.html' import ic, gr, empty, chart %}
+{% block title %}{{ t('dashboard') }}{% endblock %}
+{% block body %}
+<div class="page-h"><div><h2>{{ t('hello', name=viewed.first_name) }}</h2><p>{{ wday(today.weekday()) }}, {{ fmt_date(today) }}{% if cls %} · {{ cls.name }}{% endif %}</p></div>
+  <a class="btn" href="{{ url_for('student.summary') }}">{{ ic('chart') }}{{ t('summary') }}</a></div>
+
+<div class="grid g4 keep mb">
+  <div class="card stat"><div class="v">{{ '%g'|format(avg) if avg else '–' }}</div><div class="l">{{ t('overall_avg') }}</div><div class="d">{{ t('pass_mark_is', n=rules.pass_mark) }}</div></div>
+  <div class="card stat"><div class="v">{{ att.unexcused }}</div><div class="l">{{ t('unexcused') }}</div><div class="d">{{ t('excused') }}: {{ att.excused }} · {{ t('late') }}: {{ att.late }}</div></div>
+  <div class="card stat"><div class="v">{{ hw|length }}</div><div class="l">{{ t('pending_homework') }}</div><div class="d">{% if hw %}{{ t('next_due') }}: {{ fmt_date(hw|map(attribute='due_date')|min, true) }}{% else %}{{ t('all_done') }}{% endif %}</div></div>
+  <div class="card stat"><div class="v">{{ exams|length }}</div><div class="l">{{ t('upcoming_tests') }}</div><div class="d">{% if exams %}{{ fmt_date(exams[0].date, true) }} · {{ exams[0].subject }}{% else %}–{% endif %}</div></div>
+</div>
+
+<div class="grid g-main">
+ <div class="grid">
+  <section class="card"><div class="card-h">{{ t('next_lesson') }}<a href="{{ url_for('core.timetable') }}">{{ t('timetable') }} →</a></div>
+   {% if nxt %}<div class="row" style="gap:16px"><div class="swatch" style="background:{{nxt.color}};height:64px"></div><div class="grow"><div style="font-size:22px;font-weight:700;letter-spacing:-.02em">{{ nxt.subject }}</div>
+   <div class="muted">{{ nxt.start_time }}–{{ nxt.end_time }}{% if nxt.tomorrow %} · {{ wday(nxt.weekday-1) }}{% endif %} · {{ nxt.room_now or '–' }} · {{ nxt.teacher_now }}</div>
+   {% if nxt.change_kind %}<span class="chip warn" style="margin-top:6px">{{ t('chg_'+nxt.change_kind) }}</span>{% endif %}</div></div>
+   {% else %}{{ empty('clock', t('no_lessons')) }}{% endif %}
+  </section>
+  <section class="card"><div class="card-h">{{ t('today') }}</div>
+   {% if lessons %}<div class="list">{% for l in lessons %}<div class="li" {% if l.cancelled %}style="opacity:.55"{% endif %}><div class="swatch" style="background:{{l.color}}"></div><div class="grow"><div class="t" {% if l.cancelled %}style="text-decoration:line-through"{% endif %}>{{ l.subject }}</div><div class="s">{{ l.start_time }}–{{ l.end_time }} · {{ l.room_now or '–' }} · {{ l.teacher_now }}</div></div>
+   {% if l.cancelled %}<span class="chip bad">{{ t('chg_cancelled') }}</span>{% elif l.substituted %}<span class="chip warn">{{ t('chg_substitute') }}</span>{% elif l.change_kind=='room' %}<span class="chip warn">{{ t('chg_room') }}</span>{% elif l.end_time < now_hm %}<span class="chip">✓</span>{% endif %}</div>{% endfor %}</div>
+   {% else %}{{ empty('calendar', t('no_lessons_today')) }}{% endif %}</section>
+  <section class="card"><div class="card-h">{{ t('performance') }}<a href="{{ url_for('student.stats') }}">{{ t('statistics') }} →</a></div>
+   {{ chart({'type':'bar','data':perf,'max':10,'label':t('performance')}) }}</section>
+  <section class="card"><div class="card-h">{{ t('grade_trend') }}</div>{{ chart({'type':'trend','data':trend,'min':1,'max':10,'label':t('grade_trend')}) }}</section>
+ </div>
+ <div class="grid" style="align-content:start">
+  {% if anns %}<section class="card"><div class="card-h">{{ t('announcements') }}<a href="{{ url_for('core.announcements') }}">{{ t('see_all') }}</a></div><div class="list">{% for a in anns %}<a class="li" href="{{ url_for('core.announcements') }}"><div class="grow"><div class="t">{% if a.important %}<span class="chip bad">!</span> {% endif %}{{ a.title }}</div><div class="s">{{ a.author }} · {{ fmt_date(a.created_at, true) }}</div></div></a>{% endfor %}</div></section>{% endif %}
+  <section class="card"><div class="card-h">{{ t('latest_grades') }}<a href="{{ url_for('student.grades') }}">{{ t('see_all') }}</a></div>
+   {% if rows %}<div class="list">{% for r in rows %}<a class="li" href="{{ url_for('student.grades', subject=r.subject_id) }}">{{ gr(r.value, rules, r.kind, r.weight) }}<div class="grow"><div class="t">{{ r.subject }}</div><div class="s">{{ t('kind_'+r.kind) }} · {{ fmt_date(r.date, true) }}</div></div></a>{% endfor %}</div>{% else %}{{ empty('star', t('no_grades')) }}{% endif %}</section>
+  <section class="card"><div class="card-h">{{ t('pending_homework') }}<a href="{{ url_for('student.homework') }}">{{ t('see_all') }}</a></div>
+   {% if hw %}<div class="list">{% for h in hw %}<a class="li" href="{{ url_for('student.homework_detail', hid=h.id) }}"><div class="swatch" style="background:{{h.color}}"></div><div class="grow"><div class="t">{{ h.title }}</div><div class="s">{{ h.subject }} · {{ fmt_date(h.due_date, true) }}</div></div>{% if h.state=='overdue' %}<span class="chip bad">{{ t('overdue') }}</span>{% endif %}</a>{% endfor %}</div>{% else %}{{ empty('check', t('no_homework')) }}{% endif %}</section>
+  <section class="card"><div class="card-h">{{ t('upcoming_tests') }}<a href="{{ url_for('student.exams') }}">{{ t('see_all') }}</a></div>
+   {% if exams %}<div class="list">{% for e in exams[:4] %}<div class="li"><div class="swatch" style="background:{{e.color}}"></div><div class="grow"><div class="t">{{ e.title }}</div><div class="s">{{ e.subject }}</div></div><span class="chip info">{{ fmt_date(e.date, true) }}</span></div>{% endfor %}</div>{% else %}{{ empty('target', t('no_tests')) }}{% endif %}</section>
+  <section class="card"><div class="card-h">{{ t('latest_absences') }}<a href="{{ url_for('student.attendance') }}">{{ t('see_all') }}</a></div>
+   {% if absences %}<div class="list">{% for a in absences %}<div class="li"><div class="grow"><div class="t">{{ a.subject }}</div><div class="s">{{ fmt_date(a.date, true) }} · {{ t('period') }} {{ a.period }}</div></div><span class="chip {{ 'ok' if a.status=='excused' else ('warn' if a.status=='late' else 'bad') }}">{{ t(a.status) }}</span></div>{% endfor %}</div>{% else %}{{ empty('check', t('no_absences')) }}{% endif %}</section>
+  {% if viewed.id == cur.id %}<section class="card"><div class="card-h">{{ t('notifications') }}<a href="{{ url_for('core.notifications') }}">{{ t('see_all') }}</a></div>{% if notifs %}<div class="list">{% for n in notifs %}<div class="li"><div class="grow"><div class="t">{{ n.title }}</div><div class="s">{{ n.body[:70] }}</div></div>{% if not n.read_at %}<span class="chip info">•</span>{% endif %}</div>{% endfor %}</div>{% else %}{{ empty('bell', t('no_notifications')) }}{% endif %}</section>{% endif %}
+ </div>
+</div>{% endblock %}

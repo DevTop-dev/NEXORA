@@ -1,0 +1,39 @@
+{% extends 'base.html' %}{% from '_m.html' import ic, csrf_in, errbox %}
+{% block title %}{{ t('settings') }}{% endblock %}
+{% block body %}
+<div class="page-h"><div><h2>{{ t('settings') }}</h2><p>{{ me.email }}</p></div></div>
+{{ errbox(err) }}
+<div class="grid g2" style="align-items:start">
+<section class="card"><h3>{{ t('profile') }}</h3>
+<form method="post" class="form">{{ csrf_in() }}<input type="hidden" name="action" value="profile">
+<label class="f">{{ t('language') }}<select name="lang">{% for k, n in langs.items() %}<option value="{{k}}" {{'selected' if me.lang==k}}>{{n}}</option>{% endfor %}</select></label>
+<label class="f">{{ t('theme') }}<select name="theme">{% for k in ['system','light','dark'] %}<option value="{{k}}" {{'selected' if me.theme==k}}>{{ t('theme_'+k) }}</option>{% endfor %}</select></label>
+<button class="btn primary">{{ t('save') }}</button></form></section>
+
+<section class="card"><h3>{{ t('notifications') }}</h3>
+<form method="post" class="form">{{ csrf_in() }}<input type="hidden" name="action" value="notif">
+<table class="t"><thead><tr><th></th><th>{{ t('in_app') }}</th><th>{{ t('email') }}</th></tr></thead><tbody>
+{% for k in notif_kinds %}<tr><td>{{ t('nk_'+k) }}</td><td><input type="checkbox" name="in_{{k}}" {{'checked' if prefs[k].in_app}} aria-label="{{ t('in_app') }}"></td><td><input type="checkbox" name="em_{{k}}" {{'checked' if prefs[k].email}} aria-label="{{ t('email') }}"></td></tr>{% endfor %}</tbody></table>
+<div class="row wrap"><button class="btn primary">{{ t('save') }}</button><button type="button" class="btn" data-enable-notify data-on="{{ t('browser_notif_on') }}" data-off="{{ t('browser_notif_enable') }}">{{ t('browser_notif_enable') }}</button></div>
+<p class="xs faint">{{ t('push_note') }}</p></form></section>
+
+<section class="card"><h3>{{ t('password') }}</h3>
+<form method="post" class="form">{{ csrf_in() }}<input type="hidden" name="action" value="password">
+<label class="f">{{ t('current_password') }}<input type="password" name="current" required autocomplete="current-password"></label>
+<label class="f">{{ t('new_password') }}<input type="password" name="password" required minlength="10" autocomplete="new-password"></label>
+<label class="f">{{ t('repeat_password') }}<input type="password" name="password2" required minlength="10" autocomplete="new-password"></label>
+<p class="xs faint">{{ t('pw_rules') }}</p><button class="btn primary">{{ t('save') }}</button></form></section>
+
+<section class="card"><h3>{{ t('twofa') }}</h3>
+{% if me.totp_enabled %}<div class="alert ok">{{ t('twofa_on') }}</div>
+<form method="post" class="form">{{ csrf_in() }}<input type="hidden" name="action" value="2fa_disable"><label class="f">{{ t('current_password') }}<input type="password" name="current" required></label><button class="btn danger">{{ t('twofa_disable') }}</button></form>
+{% elif me.totp_secret %}<p class="small muted mb">{{ t('twofa_setup') }}</p><div class="alert"><code style="font-size:15px;word-break:break-all;user-select:all">{{ me.totp_secret }}</code><div class="xs faint" style="margin-top:6px;word-break:break-all">{{ uri }}</div></div>
+<form method="post" class="form">{{ csrf_in() }}<input type="hidden" name="action" value="2fa_confirm"><input type="text" name="code" inputmode="numeric" maxlength="7" placeholder="123456" required autocomplete="off"><button class="btn primary">{{ t('verify') }}</button></form>
+{% else %}<p class="small muted mb">{{ t('twofa_hint2') }}</p><form method="post">{{ csrf_in() }}<input type="hidden" name="action" value="2fa_start"><button class="btn">{{ t('twofa_enable') }}</button></form>{% endif %}</section>
+
+<section class="card"><h3>{{ t('sessions') }}</h3><div class="list">
+{% for s in sessions %}<div class="li"><div class="grow"><div class="t">{{ s.user_agent[:60] or '—' }}</div><div class="s">{{ s.ip }} · {{ s.last_seen }}{% if s.id==g_sess_id %}{% endif %}</div></div>
+<form method="post">{{ csrf_in() }}<input type="hidden" name="action" value="revoke"><input type="hidden" name="sid" value="{{s.id}}"><button class="btn sm">{{ t('revoke') }}</button></form></div>{% endfor %}</div></section>
+
+<section class="card"><h3>{{ t('privacy') }}</h3><p class="small muted mb">{{ t('privacy_text') }}</p><a class="btn" href="{{ url_for('auth.export_my_data') }}">{{ ic('download') }}{{ t('export_my_data') }}</a></section>
+</div>{% endblock %}

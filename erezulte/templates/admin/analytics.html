@@ -1,0 +1,9 @@
+{% extends 'base.html' %}{% from '_m.html' import ic, chart, empty %}
+{% block title %}{{ t('analytics') }}{% endblock %}
+{% block body %}<div class="page-h"><div><h2>{{ t('analytics') }}</h2><p>{{ t('analytics_note') }}</p></div><div class="row wrap"><a class="btn" href="{{ url_for('export.school_pdf') }}">{{ ic('download') }}PDF</a><a class="btn" href="{{ url_for('export.school_xlsx') }}">{{ ic('download') }}Excel</a></div></div>
+<div class="grid g2"><section class="card"><div class="card-h">{{ t('class_comparison') }}</div>{{ chart({'type':'bar','max':10,'data':class_bars}) }}</section>
+<section class="card"><div class="card-h">{{ t('subject_performance') }}</div>{{ chart({'type':'bar','max':10,'data':subject_bars}) }}</section>
+<section class="card"><div class="card-h">{{ t('grade_distribution') }}</div>{{ chart({'type':'bar','data':dist}) }}</section>
+<section class="card"><div class="card-h">{{ t('grade_trend') }}</div>{{ chart({'type':'trend','data':trend,'min':1,'max':10}) }}</section>
+<section class="card"><div class="card-h">{{ t('attendance_by_month') }}</div>{{ chart({'type':'stack','data':att_month,'keys':['excused','unexcused','late'],'colors':['#10b981','#ef4444','#f59e0b'],'names':[t('excused'),t('unexcused'),t('late')]}) }}</section>
+<section class="card"><div class="card-h">{{ t('class_report') }}</div><div class="tscroll"><table class="t"><thead><tr><th>{{ t('class') }}</th><th>{{ t('avg') }}</th><th>{{ t('pass_rate') }}</th><th>{{ t('absences') }}/{{ t('student') }}</th></tr></thead><tbody>{% for c in per_class %}<tr><td><b>{{ c.name }}</b></td><td>{{ c.avg }}</td><td>{{ c.pass_rate }}%</td><td>{{ (att_class|selectattr('name','equalto',c.name)|first).per_student or 0 }}</td></tr>{% else %}<tr><td colspan="4">{{ empty('chart', t('no_data')) }}</td></tr>{% endfor %}</tbody></table></div></section></div>{% endblock %}
